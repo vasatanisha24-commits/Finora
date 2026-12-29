@@ -22,6 +22,12 @@ def initialize(path):
                 note TEXT NOT NULL DEFAULT ''
             );
             CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(occurred_on, id);
+            CREATE TABLE IF NOT EXISTS budgets(
+                month TEXT NOT NULL,
+                category TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
+                PRIMARY KEY(month, category)
+            );
         """)
         db.commit()
 

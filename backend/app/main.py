@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .budgets import router as budgets_router
 from .reports import router as reports_router
 from .transactions import router as transactions_router
 from fastapi import FastAPI
@@ -24,6 +25,7 @@ def create_app(database_path=None):
         return {'service': 'finora', 'status': 'healthy'}
     app.include_router(transactions_router)
     app.include_router(reports_router)
+    app.include_router(budgets_router)
     return app
 
 
