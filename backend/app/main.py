@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .exports import router as exports_router
 from .budgets import router as budgets_router
 from .reports import router as reports_router
 from .transactions import router as transactions_router
@@ -26,6 +27,7 @@ def create_app(database_path=None):
     app.include_router(transactions_router)
     app.include_router(reports_router)
     app.include_router(budgets_router)
+    app.include_router(exports_router)
     return app
 
 
