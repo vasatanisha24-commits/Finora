@@ -1,10 +1,18 @@
 import os
+from contextlib import asynccontextmanager
+from .database import initialize
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 
+@asynccontextmanager
+async def lifespan(app):
+    initialize(app.state.database_path)
+    yield
+
+
 def create_app(database_path=None):
-    app = FastAPI(title='Finora', version='0.1.0', description='Local personal ledger and budget analytics')
+    app = FastAPI(title='Finora', version='0.1.0', description='Local personal ledger and budget analytics', lifespan=lifespan)
     app.state.database_path = database_path or os.getenv('FINORA_DB_PATH', 'finora.sqlite3')
     app.add_middleware(CORSMiddleware,
                        allow_origins=['http://localhost:5174', 'http://127.0.0.1:5174'],
