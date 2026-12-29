@@ -1,3 +1,4 @@
+import CashflowScene from './CashflowScene.jsx';
 import Budgets from './Budgets.jsx';
 import './budgets.css';
 import Ledger from './Ledger.jsx';
@@ -12,7 +13,7 @@ function Summary({report}) {
   return <>
     <section className="hero">
       <div><p className="overline">Monthly cash flow</p><h2>{money(report.net_minor)}</h2><p>Recorded income less recorded expenses for {report.month}.</p></div>
-      <div className="hero-totals"><span>Income <strong>{money(report.income_minor)}</strong></span><span>Expenses <strong>{money(report.expense_minor)}</strong></span></div>
+      <CashflowScene income={report.income_minor} expense={report.expense_minor}/>
     </section>
     <div className="metric-grid">{stats.map(([label,value,style])=><article className={'metric '+style} key={label}><span>{label}</span><strong>{money(value)}</strong></article>)}</div>
     <div className="analytics-grid">
