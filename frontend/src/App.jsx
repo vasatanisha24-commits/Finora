@@ -1,3 +1,5 @@
+import Ledger from './Ledger.jsx';
+import './ledger.css';
 import {useEffect,useState} from 'react';
 import {api} from './api.js';
 import {money,localDate} from './money.js';
@@ -37,13 +39,14 @@ export default function App(){
   const report=snapshot?.month===month?snapshot:null;
   function refresh(){setRevision(n=>n+1);}
   return <main className="finora-frame">
-    <aside className="sidebar"><a className="brand" href="#overview"><span className="brand-mark">F</span>Finora</a><nav><a href="#overview">Overview</a></nav><p className="local-label">Local workspace</p></aside>
+    <aside className="sidebar"><a className="brand" href="#overview"><span className="brand-mark">F</span>Finora</a><nav><a href="#overview">Overview</a><a href="#ledger">Transactions</a></nav><p className="local-label">Local workspace</p></aside>
     <section className="workspace" id="overview"><header className="workspace-head"><div><p className="breadcrumb">Workspace / Overview</p><h1>Financial overview</h1><p>Understand your income, expenses and monthly cash flow.</p></div>
       <div className="actions"><label className="month-label">Reporting month<input type="month" value={month} onChange={event=>{if(event.target.value){setError('');setMonth(event.target.value);}}}/></label><button className="secondary" onClick={refresh}>Refresh</button></div></header>
       {error&&<p className="error" role="alert">{error}</p>}
       {!report&&!error&&<p className="empty" role="status">Loading monthly report...</p>}
       {report&&<Summary report={report}/>}
-      {/* Ledger and budgets mount here */}
+      {report&&<Ledger key={month} start={report.start} end={report.end} revision={revision} onChanged={refresh}/>}
+      {/* Budgets mount here */}
     </section>
   </main>;
 }
