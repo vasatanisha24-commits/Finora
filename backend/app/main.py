@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .reports import router as reports_router
 from .transactions import router as transactions_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +23,7 @@ def create_app(database_path=None):
     def health():
         return {'service': 'finora', 'status': 'healthy'}
     app.include_router(transactions_router)
+    app.include_router(reports_router)
     return app
 
 
