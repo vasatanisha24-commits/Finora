@@ -83,6 +83,22 @@ def initialize(path):
                 note TEXT NOT NULL DEFAULT ''
             );
             CREATE INDEX IF NOT EXISTS idx_goal_entries ON goal_entries(goal_id,recorded_on,id);
+            CREATE TABLE IF NOT EXISTS transaction_templates(
+                id INTEGER PRIMARY KEY,
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                name TEXT NOT NULL,
+                direction TEXT NOT NULL CHECK(direction IN ('income','expense')),
+                amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
+                category TEXT NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_templates_owner ON transaction_templates(owner_id,id);
+            CREATE TABLE IF NOT EXISTS template_applications(
+                template_id INTEGER NOT NULL REFERENCES transaction_templates(id) ON DELETE CASCADE,
+                occurred_on TEXT NOT NULL,
+                transaction_id INTEGER NOT NULL UNIQUE REFERENCES account_transactions(id) ON DELETE CASCADE,
+                PRIMARY KEY(template_id,occurred_on)
+            );
         """)
         db.commit()
 
