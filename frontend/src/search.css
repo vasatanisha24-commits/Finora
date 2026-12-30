@@ -1,0 +1,1 @@
+.ledger-filters{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:0 0 14px}.ledger-filters label{display:grid;gap:6px;color:var(--muted);font-size:12px;min-width:0}.ledger-filters input{width:min(270px,100%)}.ledger-filters select{max-width:175px}

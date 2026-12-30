@@ -1,3 +1,4 @@
+import './search.css';
 import {useEffect,useState} from 'react';
 import {api} from './api.js';
 import {categories,money,parseMinor,localDate} from './money.js';
@@ -8,11 +9,12 @@ function initial(start,end){
 }
 export default function Ledger({start,end,revision,onChanged}){
   const [rows,setRows]=useState(null),[form,setForm]=useState(()=>initial(start,end)),[editing,setEditing]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [query,setQuery]=useState(''),[directionFilter,setDirectionFilter]=useState(''),[categoryFilter,setCategoryFilter]=useState('');
   useEffect(()=>{
     const c=new AbortController();
-    api.list(start,end,c.signal).then(value=>{if(!c.signal.aborted)setRows(value);}).catch(err=>{if(!c.signal.aborted)setError(err.message);});
+    api.list(start,end,c.signal,{q:query,direction:directionFilter,category:categoryFilter}).then(value=>{if(!c.signal.aborted)setRows(value);}).catch(err=>{if(!c.signal.aborted)setError(err.message);});
     return ()=>c.abort();
-  },[start,end,revision]);
+  },[start,end,revision,query,directionFilter,categoryFilter]);
   function field(name,value){setForm(old=>({...old,[name]:value}));}
   function reset(){setEditing(null);setForm(initial(start,end));}
   async function submit(event){
@@ -39,6 +41,9 @@ export default function Ledger({start,end,revision,onChanged}){
       <button className="primary" disabled={busy}>{busy?'Saving...':editing===null?'Add transaction':'Save changes'}</button>
     </form>
     <div className="panel-head ledger-head"><h2>Latest 100 transactions</h2></div>
+    <div className="ledger-filters"><label>Search<input type="search" maxLength={80} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Note or category"/></label>
+      <label>Direction<select value={directionFilter} onChange={e=>setDirectionFilter(e.target.value)}><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></label>
+      <label>Category<select value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></label></div>
     {!rows?<p className="empty" role="status">Loading ledger...</p>:rows.length===0?<p className="empty">Your ledger is empty for this month.</p>:<div className="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Amount</th><th>Actions</th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><td>{row.occurred_on}</td><td>{row.category}</td><td>{row.note||'—'}</td><td className={row.direction==='income'?'credit':'debit'}>{row.direction==='income'?'+':'−'}{money(row.amount_minor)}</td><td><button className="table-button" disabled={busy} onClick={()=>{setEditing(row.id);setForm({...row,amount:(row.amount_minor/100).toFixed(2)});}}>Edit</button><button className="table-button" disabled={busy} onClick={()=>void remove(row.id)}>Delete</button></td></tr>)}</tbody></table></div>}
   </section>;
 }

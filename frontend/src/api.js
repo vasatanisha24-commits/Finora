@@ -27,7 +27,7 @@ export const api={
   profile:()=>request('/api/account/me'),
   logout:()=>request('/api/account/logout',{method:'POST'}),
   report:(month,signal)=>request('/api/reports/'+month,{signal}),
-  list:(start,end,signal)=>request('/api/transactions/?'+new URLSearchParams({start,end,limit:'100'}),{signal}),
+  list:(start,end,signal,filters={})=>request('/api/transactions/?'+new URLSearchParams({start,end,limit:'100',...(filters.q?{q:filters.q}:{}),...(filters.direction?{direction:filters.direction}:{}),...(filters.category?{category:filters.category}:{})}),{signal}),
   create:data=>request('/api/transactions/',{method:'POST',body:JSON.stringify(data)}),
   update:(id,data)=>request('/api/transactions/'+id,{method:'PUT',body:JSON.stringify(data)}),
   remove:id=>request('/api/transactions/'+id,{method:'DELETE'}),
