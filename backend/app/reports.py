@@ -36,3 +36,18 @@ def month_report(month:str,db=Depends(get_db),user=Depends(get_current_user)):
         GROUP BY occurred_on ORDER BY occurred_on
     """,args)]
     return {'month':month,'start':start,'end':end,**totals_for(db,*args),'categories':expenses,'daily':daily}
+
+@router.get('/{month}/comparison')
+def compare_month(month:str,db=Depends(get_db),user=Depends(get_current_user)):
+    from datetime import timedelta
+    start,end=month_bounds(month)
+    first=date.fromisoformat(start)
+    try:
+        previous=(first-timedelta(days=1)).isoformat()[:7]
+    except OverflowError:
+        raise HTTPException(422,'Month has no supported previous period')
+    previous_start,previous_end=month_bounds(previous)
+    current=totals_for(db,user['id'],start,end)
+    prior=totals_for(db,user['id'],previous_start,previous_end)
+    return {'current_month':month,'previous_month':previous,'current':current,'previous':prior,
+            'delta':{key:current[key]-prior[key] for key in current}}
