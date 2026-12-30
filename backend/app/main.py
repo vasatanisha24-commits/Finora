@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .runtime import frontend_origins
 from .templates import router as templates_router
 from .goals import router as goals_router
 from .account_routes import router as account_router
@@ -22,7 +23,7 @@ def create_app(database_path=None):
     app = FastAPI(title='Finora', version='0.1.0', description='Local personal ledger and budget analytics', lifespan=lifespan)
     app.state.database_path = database_path or os.getenv('FINORA_DB_PATH', 'finora.sqlite3')
     app.add_middleware(CORSMiddleware,
-                       allow_origins=['http://localhost:5174', 'http://127.0.0.1:5174'],
+                       allow_origins=frontend_origins(),
                        allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type','Authorization'])
     @app.get('/health')
     def health():
