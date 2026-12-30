@@ -1,0 +1,12 @@
+.import-panel{margin-top:16px;scroll-margin-top:24px}
+.import-panel .panel-head p,.import-helper{color:var(--muted);font-size:13px;line-height:1.6}
+.import-panel .panel-head p{margin:7px 0 0}
+.import-file{display:grid;gap:8px;max-width:450px;font-size:13px;color:var(--muted)}
+.import-file input{width:100%}
+.import-file input::file-selector-button{margin-right:12px;border:1px solid #456071;color:#e5f0f5;background:#1b3042;padding:7px 12px;border-radius:7px;cursor:pointer}
+.import-totals{display:flex;gap:20px;flex-wrap:wrap;padding:13px 0}
+.import-totals span{display:grid;gap:5px;color:var(--muted);font-size:13px}.import-totals strong{color:var(--green);font-size:20px}
+.import-scroll{max-height:340px;overflow:auto}
+.import-scroll table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.import-scroll th,.import-scroll td{padding:10px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.import-scroll th{position:sticky;top:0;background:var(--panel);z-index:1}

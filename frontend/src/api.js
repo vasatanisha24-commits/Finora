@@ -21,6 +21,8 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  previewImport:text=>request('/api/import/preview',{method:'POST',body:JSON.stringify({text})}),
+  commitImport:(text,digest)=>request('/api/import/commit',{method:'POST',body:JSON.stringify({text,digest})}),
   downloadAccount:async()=>{
     const res=await raw('/api/account/export');
     const url=URL.createObjectURL(await res.blob());
