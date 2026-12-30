@@ -25,3 +25,11 @@ class AccountPublic(BaseModel):
     id: int
     username: str
     display_name: str
+
+class ProfileUpdate(BaseModel):
+    display_name: str = Field(min_length=1,max_length=80)
+
+    @field_validator('display_name',mode='before')
+    @classmethod
+    def trim_display_name(cls,value):
+        return value.strip() if isinstance(value,str) else value

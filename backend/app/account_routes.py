@@ -4,7 +4,7 @@ from fastapi import APIRouter,Depends,HTTPException,Request
 from .login_throttle import reserve_attempt,reserve_source
 from fastapi.security import HTTPAuthorizationCredentials
 from .database import get_db
-from .account_schemas import AccountPublic,Credentials,Registration
+from .account_schemas import AccountPublic,Credentials,Registration,ProfileUpdate
 from .passwords import DUMMY_HASH,hash_password,verify_password
 from .sessions import SESSION_SECONDS,get_current_user,issue_session,revoke_session,security,unauthorized
 
@@ -45,3 +45,10 @@ def profile(user=Depends(get_current_user)):
 @router.post('/logout',status_code=204)
 def logout(credentials:HTTPAuthorizationCredentials=Depends(security),user=Depends(get_current_user),db=Depends(get_db)):
     revoke_session(db,credentials.credentials,user['id'])
+
+
+@router.put('/profile',response_model=AccountPublic)
+def update_profile(data:ProfileUpdate,user=Depends(get_current_user),db=Depends(get_db)):
+    with db:
+        db.execute('UPDATE accounts SET display_name=? WHERE id=?',(data.display_name,user['id']))
+    return {**user,'display_name':data.display_name}
