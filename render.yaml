@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: tanisha-finora-demo
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    autoDeployTrigger: "off"
+    healthCheckPath: /ready
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: FINORA_DB_PATH
+        value: /data/finora.sqlite3
