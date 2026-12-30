@@ -1,3 +1,4 @@
+import Trends from './Trends.jsx';
 import Goals from './Goals.jsx';
 import Comparison from './Comparison.jsx';
 import CashflowScene from './CashflowScene.jsx';
@@ -52,6 +53,7 @@ export default function App({user,onLogout}){
       {!report&&!error&&<p className="empty" role="status">Loading monthly report...</p>}
       {report&&<Summary report={report}/>}
       {report&&<Comparison key={month} month={month} revision={revision}/>}
+      {report&&<Trends key={month} month={month} revision={revision}/>}
       {report&&<Ledger key={month} start={report.start} end={report.end} revision={revision} onChanged={refresh}/>}
       {report&&<Budgets key={month} month={month} revision={revision} onChanged={refresh}/>}
       {report&&<Goals/>} 

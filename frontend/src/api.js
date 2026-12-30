@@ -21,6 +21,7 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  trend:(month,months,signal)=>request('/api/reports/'+month+'/trend?months='+months,{signal}),
   goalEntries:(id,signal)=>request('/api/goals/'+id+'/entries',{signal}),
   addGoalEntry:(id,data)=>request('/api/goals/'+id+'/entries',{method:'POST',body:JSON.stringify(data)}),
   goals:signal=>request('/api/goals/',{signal}),
