@@ -1,3 +1,4 @@
+import Goals from './Goals.jsx';
 import Comparison from './Comparison.jsx';
 import CashflowScene from './CashflowScene.jsx';
 import Budgets from './Budgets.jsx';
@@ -44,7 +45,7 @@ export default function App({user,onLogout}){
   function refresh(){setRevision(n=>n+1);}
   async function exportReport(){try{await api.downloadCsv(month);}catch(err){setError(err.message);}}
   return <main className="finora-frame">
-    <aside className="sidebar"><a className="brand" href="#overview"><span className="brand-mark">F</span>Finora</a><nav><a href="#overview">Overview</a><a href="#ledger">Transactions</a><a href="#budgets">Budgets</a></nav><p className="local-label">Local workspace</p></aside>
+    <aside className="sidebar"><a className="brand" href="#overview"><span className="brand-mark">F</span>Finora</a><nav><a href="#overview">Overview</a><a href="#ledger">Transactions</a><a href="#budgets">Budgets</a><a href="#goals">Goals</a></nav><p className="local-label">Local workspace</p></aside>
     <section className="workspace" id="overview"><header className="workspace-head"><div><p className="breadcrumb">Workspace / Overview</p><h1>Financial overview</h1><p>Understand your income, expenses and monthly cash flow.</p></div>
       <div className="actions"><span className="account-display">{user.display_name}</span><button className="secondary" onClick={()=>void onLogout()}>Sign out</button><label className="month-label">Reporting month<input type="month" value={month} onChange={event=>{if(event.target.value){setError('');setMonth(event.target.value);}}}/></label><button className="secondary" onClick={refresh}>Refresh</button><button className="secondary" onClick={()=>void exportReport()}>Export CSV</button></div></header>
       {error&&<p className="error" role="alert">{error}</p>}
@@ -52,7 +53,8 @@ export default function App({user,onLogout}){
       {report&&<Summary report={report}/>}
       {report&&<Comparison key={month} month={month} revision={revision}/>}
       {report&&<Ledger key={month} start={report.start} end={report.end} revision={revision} onChanged={refresh}/>}
-      {report&&<Budgets key={month} month={month} revision={revision} onChanged={refresh}/>} 
+      {report&&<Budgets key={month} month={month} revision={revision} onChanged={refresh}/>}
+      {report&&<Goals/>} 
     </section>
   </main>;
 }

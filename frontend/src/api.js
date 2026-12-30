@@ -21,6 +21,10 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  goals:signal=>request('/api/goals/',{signal}),
+  createGoal:data=>request('/api/goals/',{method:'POST',body:JSON.stringify(data)}),
+  updateGoal:(id,data)=>request('/api/goals/'+id,{method:'PUT',body:JSON.stringify(data)}),
+  removeGoal:id=>request('/api/goals/'+id,{method:'DELETE'}),
   comparison:(month,signal)=>request('/api/reports/'+month+'/comparison',{signal}),
   register:data=>request('/api/account/register',{method:'POST',body:JSON.stringify(data)}),
   login:data=>request('/api/account/login',{method:'POST',body:JSON.stringify(data)}),
