@@ -18,10 +18,14 @@ def digest_token(token):
         return None
 
 
-def issue_session(db,owner_id,now=None):
+def issue_session(db,owner_id,now=None,verified_hash=None):
     now=int(time.time()) if now is None else now
     token=secrets.token_urlsafe(32)
     with db:
+        db.execute('BEGIN IMMEDIATE')
+        if verified_hash is not None:
+            row=db.execute('SELECT password_hash,is_active FROM accounts WHERE id=?',(owner_id,)).fetchone()
+            if not row or not row['is_active'] or row['password_hash']!=verified_hash:return None
         db.execute('DELETE FROM sessions WHERE expires_at<=?',(now,))
         db.execute('INSERT INTO sessions(token_hash,owner_id,expires_at) VALUES (?,?,?)',
                    (digest_token(token),owner_id,now+SESSION_SECONDS))

@@ -4,7 +4,7 @@ from fastapi import APIRouter,Depends,HTTPException,Request
 from .login_throttle import reserve_attempt,reserve_source
 from fastapi.security import HTTPAuthorizationCredentials
 from .database import get_db
-from .account_schemas import AccountPublic,Credentials,Registration,ProfileUpdate
+from .account_schemas import AccountPublic,Credentials,Registration,ProfileUpdate,PasswordChange
 from .passwords import DUMMY_HASH,hash_password,verify_password
 from .sessions import SESSION_SECONDS,get_current_user,issue_session,revoke_session,security,unauthorized
 
@@ -34,7 +34,9 @@ def login(data:Credentials,request:Request,db=Depends(get_db)):
     row=db.execute('SELECT id,password_hash,is_active FROM accounts WHERE username=?',(data.username,)).fetchone()
     valid=verify_password(data.password,row['password_hash'] if row else DUMMY_HASH)
     if not row or not row['is_active'] or not valid:raise unauthorized()
-    return {'access_token':issue_session(db,row['id']),'token_type':'bearer','expires_in':SESSION_SECONDS}
+    token=issue_session(db,row['id'],verified_hash=row['password_hash'])
+    if token is None:raise unauthorized()
+    return {'access_token':token,'token_type':'bearer','expires_in':SESSION_SECONDS}
 
 
 @router.get('/me',response_model=AccountPublic)
@@ -52,3 +54,21 @@ def update_profile(data:ProfileUpdate,user=Depends(get_current_user),db=Depends(
     with db:
         db.execute('UPDATE accounts SET display_name=? WHERE id=?',(data.display_name,user['id']))
     return {**user,'display_name':data.display_name}
+
+
+@router.post('/password',status_code=204)
+def change_password(data:PasswordChange,user=Depends(get_current_user),db=Depends(get_db)):
+    if not reserve_source(db,'password',str(user['id']),8):
+        raise HTTPException(429,'Too many password attempts',headers={'Retry-After':'300'})
+    row=db.execute('SELECT password_hash FROM accounts WHERE id=?',(user['id'],)).fetchone()
+    if not row or not verify_password(data.current_password,row['password_hash']):
+        raise HTTPException(400,'Current password is incorrect')
+    if data.current_password==data.new_password:
+        raise HTTPException(400,'Choose a different password')
+    new_hash=hash_password(data.new_password)
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        changed=db.execute('UPDATE accounts SET password_hash=? WHERE id=? AND password_hash=? AND is_active=1',
+                           (new_hash,user['id'],row['password_hash'])).rowcount
+        if changed!=1:raise HTTPException(409,'Password changed concurrently; sign in again')
+        db.execute('DELETE FROM sessions WHERE owner_id=?',(user['id'],))

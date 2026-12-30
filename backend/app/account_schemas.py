@@ -33,3 +33,7 @@ class ProfileUpdate(BaseModel):
     @classmethod
     def trim_display_name(cls,value):
         return value.strip() if isinstance(value,str) else value
+
+class PasswordChange(BaseModel):
+    current_password: str = Field(min_length=1,max_length=128)
+    new_password: str = Field(min_length=12,max_length=128)
