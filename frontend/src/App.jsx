@@ -1,3 +1,4 @@
+import DemoPanel from './DemoPanel.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import AccountSettings from './AccountSettings.jsx';
 import Templates from './Templates.jsx';
@@ -61,6 +62,7 @@ export default function App({user,onLogout,onProfileChanged,onSessionEnded}){
       {report&&<Budgets key={month} month={month} revision={revision} onChanged={refresh}/>}
       {report&&<Goals/>}
       {report&&<Templates key={month} start={report.start} end={report.end} onChanged={refresh}/>} 
+      <DemoPanel key={month} month={month} onChanged={refresh}/>
       <ImportPanel onChanged={refresh}/>
       <AccountSettings user={user} onProfileChanged={onProfileChanged} onSessionEnded={onSessionEnded}/> 
     </section>
