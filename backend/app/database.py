@@ -66,6 +66,23 @@ def initialize(path):
                 started_at INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_attempts_start ON login_attempts(started_at);
+            CREATE TABLE IF NOT EXISTS savings_goals(
+                id INTEGER PRIMARY KEY,
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                name TEXT NOT NULL,
+                target_minor INTEGER NOT NULL CHECK(target_minor > 0),
+                due_on TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_goals_owner ON savings_goals(owner_id,id);
+            CREATE TABLE IF NOT EXISTS goal_entries(
+                id INTEGER PRIMARY KEY,
+                goal_id INTEGER NOT NULL REFERENCES savings_goals(id) ON DELETE CASCADE,
+                direction TEXT NOT NULL CHECK(direction IN ('add','withdraw')),
+                amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
+                recorded_on TEXT NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_goal_entries ON goal_entries(goal_id,recorded_on,id);
         """)
         db.commit()
 
