@@ -1,0 +1,7 @@
+.skip-link{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-160%);background:var(--green,#63e5b8);color:#062520;padding:12px 16px;border-radius:8px;font-weight:700}
+.skip-link:focus{transform:translateY(0)}
+.workspace:focus{outline:none}
+.workspace:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
