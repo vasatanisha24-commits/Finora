@@ -1,6 +1,7 @@
 import sqlite3
 import time
-from fastapi import APIRouter,Depends,HTTPException
+from fastapi import APIRouter,Depends,HTTPException,Request
+from .login_throttle import reserve_attempt
 from fastapi.security import HTTPAuthorizationCredentials
 from .database import get_db
 from .account_schemas import AccountPublic,Credentials,Registration
@@ -22,7 +23,9 @@ def register(data:Registration,db=Depends(get_db)):
 
 
 @router.post('/login')
-def login(data:Credentials,db=Depends(get_db)):
+def login(data:Credentials,request:Request,db=Depends(get_db)):
+    source=request.client.host if request.client else 'unknown'
+    if not reserve_attempt(db,data.username,source):raise HTTPException(429,'Too many login attempts',headers={'Retry-After':'300'})
     row=db.execute('SELECT id,password_hash,is_active FROM accounts WHERE username=?',(data.username,)).fetchone()
     valid=verify_password(data.password,row['password_hash'] if row else DUMMY_HASH)
     if not row or not row['is_active'] or not valid:raise unauthorized()

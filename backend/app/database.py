@@ -60,6 +60,12 @@ def initialize(path):
                 amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
                 PRIMARY KEY(owner_id,month,category)
             );
+            CREATE TABLE IF NOT EXISTS login_attempts(
+                attempt_key TEXT PRIMARY KEY,
+                attempts INTEGER NOT NULL,
+                started_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_attempts_start ON login_attempts(started_at);
         """)
         db.commit()
 
