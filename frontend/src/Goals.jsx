@@ -1,3 +1,4 @@
+import GoalEntries from './GoalEntries.jsx';
 import {useEffect,useState} from 'react';
 import {api} from './api.js';
 import {money,parseMinor} from './money.js';
@@ -6,6 +7,8 @@ import './goals.css';
 const blank=()=>({name:'',amount:'',due_on:''});
 export default function Goals(){
   const [rows,setRows]=useState(null),[version,setVersion]=useState(0),[form,setForm]=useState(blank),[editing,setEditing]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const [selected,setSelected]=useState(null);
+  const current=(rows??[]).find(row=>row.id===selected);
   function refresh(){setVersion(n=>n+1);}
   useEffect(()=>{const c=new AbortController();api.goals(c.signal).then(data=>{if(!c.signal.aborted)setRows(data);}).catch(err=>{if(!c.signal.aborted)setError(err.message);});return()=>c.abort();},[version]);
   function field(key,value){setForm(old=>({...old,[key]:value}));}
@@ -27,7 +30,8 @@ export default function Goals(){
     {!rows?<p className="empty" role="status">Loading goals...</p>:!rows.length?<p className="empty">No goals created yet.</p>:<div className="goal-grid">{rows.map(row=>{
       const percent=row.tracked_minor/row.target_minor*100;
       return <article className="goal-card" key={row.id}><div className="panel-head"><h3>{row.name}</h3><strong>{Math.round(percent)}%</strong></div><h4>{money(row.tracked_minor)}</h4><p>Target {money(row.target_minor)}{row.due_on?' · By '+row.due_on:''}</p><div className="meter" aria-label={Math.round(percent)+' percent of target tracked'}><i style={{width:Math.min(100,percent)+'%'}}/></div>
-        <div className="goal-actions"><button className="table-button" onClick={()=>{setEditing(row.id);setForm({name:row.name,amount:(row.target_minor/100).toFixed(2),due_on:row.due_on||''});}}>Edit</button><button className="table-button" disabled={busy} onClick={()=>void remove(row.id)}>Remove</button></div></article>;
+        <div className="goal-actions"><button className="secondary" onClick={()=>setSelected(row.id)}>Track progress</button><button className="table-button" onClick={()=>{setEditing(row.id);setForm({name:row.name,amount:(row.target_minor/100).toFixed(2),due_on:row.due_on||''});}}>Edit</button><button className="table-button" disabled={busy} onClick={()=>void remove(row.id)}>Remove</button></div></article>;
     })}</div>}
+    {current&&<GoalEntries key={current.id} goal={current} version={version} onChanged={refresh}/>}
   </section>;
 }
