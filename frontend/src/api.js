@@ -21,6 +21,7 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  transactionPage:(start,end,signal,filters={},cursor=null)=>request('/api/transactions/page?'+new URLSearchParams({start,end,limit:'50',...(filters.q?{q:filters.q}:{}),...(filters.direction?{direction:filters.direction}:{}),...(filters.category?{category:filters.category}:{}),...(cursor||{})}),{signal}),
   seedDemo:month=>request('/api/demo/'+encodeURIComponent(month),{method:'POST'}),
   previewImport:text=>request('/api/import/preview',{method:'POST',body:JSON.stringify({text})}),
   commitImport:(text,digest)=>request('/api/import/commit',{method:'POST',body:JSON.stringify({text,digest})}),
