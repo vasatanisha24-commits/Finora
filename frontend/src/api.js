@@ -21,6 +21,12 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  downloadAccount:async()=>{
+    const res=await raw('/api/account/export');
+    const url=URL.createObjectURL(await res.blob());
+    const link=document.createElement('a');link.href=url;link.download='finora-account.json';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },
   updateProfile:data=>request('/api/account/profile',{method:'PUT',body:JSON.stringify(data)}),
   changePassword:data=>request('/api/account/password',{method:'POST',body:JSON.stringify(data)}),
   sessions:()=>request('/api/account/sessions'),
