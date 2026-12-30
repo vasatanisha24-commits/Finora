@@ -2,16 +2,19 @@
 import hashlib
 import hmac
 import secrets
+from threading import BoundedSemaphore
 
 # Portable standard-library scrypt configuration; benchmark for production.
 N,R,P=2**15,8,3
 DKLEN=32
 MAXMEM=64*1024*1024
+HASH_CAPACITY=BoundedSemaphore(2)
 DUMMY_HASH='scrypt-v1$'+'00'*16+'$'+'00'*DKLEN
 
 
 def _derive(password,salt):
-    return hashlib.scrypt(password.encode('utf-8'),salt=salt,n=N,r=R,p=P,dklen=DKLEN,maxmem=MAXMEM)
+    with HASH_CAPACITY:
+        return hashlib.scrypt(password.encode('utf-8'),salt=salt,n=N,r=R,p=P,dklen=DKLEN,maxmem=MAXMEM)
 
 
 def hash_password(password):
