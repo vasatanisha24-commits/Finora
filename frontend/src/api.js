@@ -21,6 +21,7 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  comparison:(month,signal)=>request('/api/reports/'+month+'/comparison',{signal}),
   register:data=>request('/api/account/register',{method:'POST',body:JSON.stringify(data)}),
   login:data=>request('/api/account/login',{method:'POST',body:JSON.stringify(data)}),
   profile:()=>request('/api/account/me'),
