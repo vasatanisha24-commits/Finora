@@ -21,6 +21,11 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  templates:signal=>request('/api/templates/',{signal}),
+  createTemplate:data=>request('/api/templates/',{method:'POST',body:JSON.stringify(data)}),
+  updateTemplate:(id,data)=>request('/api/templates/'+id,{method:'PUT',body:JSON.stringify(data)}),
+  removeTemplate:id=>request('/api/templates/'+id,{method:'DELETE'}),
+  applyTemplate:(id,day)=>request('/api/templates/'+id+'/apply',{method:'POST',body:JSON.stringify({occurred_on:day})}),
   trend:(month,months,signal)=>request('/api/reports/'+month+'/trend?months='+months,{signal}),
   goalEntries:(id,signal)=>request('/api/goals/'+id+'/entries',{signal}),
   addGoalEntry:(id,data)=>request('/api/goals/'+id+'/entries',{method:'POST',body:JSON.stringify(data)}),
