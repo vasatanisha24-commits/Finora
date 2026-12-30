@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .import_routes import router as import_routes_router
 from .account_export import router as account_export_router
 from .privacy import PrivacyHeaders
 from .runtime import frontend_origins
@@ -39,6 +40,7 @@ def create_app(database_path=None):
     app.include_router(goals_router)
     app.include_router(templates_router)
     app.include_router(account_export_router)
+    app.include_router(import_routes_router)
     return app
 
 
