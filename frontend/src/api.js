@@ -21,6 +21,10 @@ async function request(path,options={}){
   return res.status===204?null:res.json();
 }
 export const api={
+  updateProfile:data=>request('/api/account/profile',{method:'PUT',body:JSON.stringify(data)}),
+  changePassword:data=>request('/api/account/password',{method:'POST',body:JSON.stringify(data)}),
+  sessions:()=>request('/api/account/sessions'),
+  revokeOtherSessions:()=>request('/api/account/sessions/revoke-others',{method:'POST'}),
   templates:signal=>request('/api/templates/',{signal}),
   createTemplate:data=>request('/api/templates/',{method:'POST',body:JSON.stringify(data)}),
   updateTemplate:(id,data)=>request('/api/templates/'+id,{method:'PUT',body:JSON.stringify(data)}),

@@ -23,7 +23,8 @@ export default function AuthGate(){
     catch{setError('Signed out on this device. If the server was unreachable, the session will expire automatically.');}
     finally{setAccessToken(null);setPassword('');setUser(null);}
   }
-  if(user)return <App user={user} onLogout={logout}/>;
+  function passwordChanged(){setAccessToken(null);setUser(null);setPassword('');setError('Password changed. Sign in again.');}
+  if(user)return <App user={user} onLogout={logout} onProfileChanged={setUser} onSessionEnded={passwordChanged}/>;
   return <main className="finora-auth"><section className="auth-art" aria-hidden="true"><div className="auth-grid"/><div className="auth-orbit"/><div className="auth-cards"><div className="auth-card-plane plane-back"/><div className="auth-card-plane plane-mid"/><div className="auth-card-plane plane-front"><span className="auth-card-mark">F</span><div className="auth-card-lines"><i/><i/><i/></div></div></div><div className="auth-art-copy"><h2>Make every record count.</h2><p>A dedicated workspace for your personal ledger.</p></div></section>
     <section className="auth-entry"><div className="auth-form-wrap"><div className="brand"><span className="brand-mark">F</span>Finora</div><h1>{mode==='register'?'Create your workspace':'Welcome back'}</h1><p>{mode==='register'?'Create a local account to start tracking your finances.':'Sign in to your private local ledger.'}</p>
       {error&&<p className="error" role="alert">{error}</p>}
