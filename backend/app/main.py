@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .privacy import PrivacyHeaders
 from .runtime import frontend_origins
 from .templates import router as templates_router
 from .goals import router as goals_router
@@ -25,6 +26,7 @@ def create_app(database_path=None):
     app.add_middleware(CORSMiddleware,
                        allow_origins=frontend_origins(),
                        allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type','Authorization'])
+    app.add_middleware(PrivacyHeaders)
     @app.get('/health')
     def health():
         return {'service': 'finora', 'status': 'healthy'}
