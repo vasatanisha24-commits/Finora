@@ -163,3 +163,44 @@ requires HTTPS, a persistent storage/backup policy, a secure ingress proxy,
 edge rate limiting, abuse monitoring and a recovery rehearsal. Use sample accounts
 only for public demonstrations; don't enter genuine financial information into
 an unreviewed public deployment.
+
+## CSV import and demonstration workspace
+
+Use Import transactions to download the template, fill in its exact columns
+`date,direction,category,amount_inr,note`, choose a UTF-8 CSV and inspect every
+validated row. Amounts are positive INR decimals with at most two fractional
+digits; direction is income or expense. Existing ledger categories are required.
+Imports are limited to 200 rows and 128 KiB. No records are written until you
+confirm. Validation is repeated on the server, and all rows are written in one
+transaction. An identical normalized batch is recorded once per account; edited
+files and overlapping batches still require manual duplicate review.
+Previously spreadsheet-escaped notes remain literal; the importer does not
+silently strip leading apostrophes.
+
+For a presentation, create a dedicated sample account, select an empty month,
+and use Explore with sample data. All sample descriptions are clearly fictional.
+An existing month is never overwritten or merged.
+
+## Deployment acceptance checks
+
+After Docker Compose starts on your laptop, run these from the repository root:
+
+```powershell
+docker compose up --build -d
+docker compose ps
+python -B scripts/smoke_check.py http://127.0.0.1:8082
+```
+
+Finora exposes separate liveness (`/health`) and database-readiness (`/ready`)
+checks. The container readiness probe verifies that key account tables are
+readable; it does not establish backup recoverability or write capacity.
+The smoke check verifies the frontend shell and that anonymous account requests
+are rejected without caching private API responses. It does not write any data.
+
+When choosing an external host, use HTTPS and a persistent volume. Keep the API
+container private. The local gateway has an IP-based auth attempt limit and
+avoids logging API request URLs. On a hosted reverse proxy, configure trusted
+client IP handling and TLS deliberately, test limits, monitor abuse with
+sanitized metrics, and keep personalized data out of public demo accounts.
+The provided compose configuration is loopback-only and no hosting costs,
+domain purchases, or public deployment are attempted by the installer.
