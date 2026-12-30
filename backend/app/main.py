@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .templates import router as templates_router
 from .goals import router as goals_router
 from .account_routes import router as account_router
 from .exports import router as exports_router
@@ -32,6 +33,7 @@ def create_app(database_path=None):
     app.include_router(exports_router)
     app.include_router(account_router)
     app.include_router(goals_router)
+    app.include_router(templates_router)
     return app
 
 
