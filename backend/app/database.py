@@ -99,6 +99,13 @@ def initialize(path):
                 transaction_id INTEGER NOT NULL UNIQUE REFERENCES account_transactions(id) ON DELETE CASCADE,
                 PRIMARY KEY(template_id,occurred_on)
             );
+            CREATE TABLE IF NOT EXISTS import_batches(
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                digest TEXT NOT NULL,
+                imported_count INTEGER NOT NULL CHECK(imported_count>0),
+                imported_at INTEGER NOT NULL,
+                PRIMARY KEY(owner_id,digest)
+            );
         """)
         db.commit()
 
