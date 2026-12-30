@@ -58,3 +58,32 @@ def delete_goal(goal_id:int,db=Depends(get_db),user=Depends(get_current_user)):
     with db:
         if db.execute('DELETE FROM savings_goals WHERE id=? AND owner_id=?',(goal_id,user['id'])).rowcount!=1:
             raise HTTPException(404,'Goal not found')
+
+from typing import Literal
+
+
+class EntryInput(BaseModel):
+    direction:Literal['add','withdraw']
+    amount_minor:int=Field(strict=True,ge=1,le=100_000_000_000)
+    recorded_on:date
+    note:str=Field(default='',max_length=180)
+
+
+@router.get('/{goal_id}/entries')
+def list_entries(goal_id:int,db=Depends(get_db),user=Depends(get_current_user)):
+    owned_goal(db,user['id'],goal_id)
+    return [dict(row) for row in db.execute('SELECT id,direction,amount_minor,recorded_on,note FROM goal_entries WHERE goal_id=? ORDER BY recorded_on DESC,id DESC LIMIT 100',(goal_id,))]
+
+
+@router.post('/{goal_id}/entries',status_code=201)
+def record_entry(goal_id:int,data:EntryInput,db=Depends(get_db),user=Depends(get_current_user)):
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        owned_goal(db,user['id'],goal_id)
+        current=goal_progress(db,goal_id)
+        if data.direction=='withdraw' and data.amount_minor>current:
+            raise HTTPException(409,'Withdrawal exceeds tracked contributions')
+        entry_id=db.execute('INSERT INTO goal_entries(goal_id,direction,amount_minor,recorded_on,note) VALUES (?,?,?,?,?)',
+                            (goal_id,data.direction,data.amount_minor,data.recorded_on.isoformat(),data.note.strip())).lastrowid
+        progress=goal_progress(db,goal_id)
+    return {'id':entry_id,'tracked_minor':progress}
