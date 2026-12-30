@@ -61,3 +61,23 @@ def delete_template(template_id:int,db=Depends(get_db),user=Depends(get_current_
     with db:
         if db.execute('DELETE FROM transaction_templates WHERE id=? AND owner_id=?',(template_id,user['id'])).rowcount!=1:
             raise HTTPException(404,'Template not found')
+
+class TemplateApplication(BaseModel):
+    occurred_on:date
+
+
+@router.post('/{template_id}/apply')
+def apply_template(template_id:int,data:TemplateApplication,db=Depends(get_db),user=Depends(get_current_user)):
+    day=data.occurred_on.isoformat()
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        template=owned_template(db,user['id'],template_id)
+        previous=db.execute("""
+            SELECT a.transaction_id FROM template_applications a JOIN account_transactions t ON t.id=a.transaction_id
+            WHERE a.template_id=? AND a.occurred_on=? AND t.owner_id=?
+        """,(template_id,day,user['id'])).fetchone()
+        if previous:return {'transaction_id':previous['transaction_id'],'created':False}
+        transaction_id=db.execute('INSERT INTO account_transactions(owner_id,direction,amount_minor,category,occurred_on,note) VALUES (?,?,?,?,?,?)',
+            (user['id'],template['direction'],template['amount_minor'],template['category'],day,template['note'])).lastrowid
+        db.execute('INSERT INTO template_applications(template_id,occurred_on,transaction_id) VALUES (?,?,?)',(template_id,day,transaction_id))
+    return {'transaction_id':transaction_id,'created':True}
