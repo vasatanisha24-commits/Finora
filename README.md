@@ -8,9 +8,7 @@ or investment advice tool.
 **Stack:** FastAPI, SQLite, React and Vite. Monetary values are stored as integer
 paise (INR).
 
-This initial release is single-user and intended for local development only.
-Do not deploy it publicly or enter sensitive real financial information before
-authentication, authorization, deployment hardening and backups are implemented.
+This release remains local-development-only; do not enter sensitive financial data or publish the API before deployment hardening and privacy review.
 
 ## Run locally
 
@@ -52,9 +50,38 @@ npm run build
 npm run lint
 ```
 
-Finora currently uses one SQLite database for one local workspace and has no
-authentication. Do not publish the API until account isolation, HTTPS,
-production migrations, request limits, persistent storage and backups are
-implemented. Data files, secrets, dependencies and generated assets are ignored.
+Finora uses SQLite with isolated account workspaces. Do not publish the API until HTTPS, production migrations, request limits, persistent storage and backups are implemented. Data files, secrets, dependencies and generated assets are ignored.
 This is not bank-connected software, and budgets are user-set targets rather than
 recommendations.
+
+## Local accounts and workspace isolation
+
+Register with a username, display name and password. Finora no longer exposes
+the original single-user financial routes without a valid session. Passwords
+use salted, versioned scrypt hashes. Opaque random session tokens are stored
+only as digests on the server, expire after one hour, and are revoked by the
+sign-out endpoint. Tokens remain in browser memory; refreshing requires another
+login. A local SQLite admission window limits repeated login attempts by source
+and username. These are development controls, not a complete production security
+assessment.
+
+All transaction CRUD, reports, budgets and CSV exports are scoped to the
+authenticated account. The new tables do not automatically claim existing
+Day 6 ledger rows. To move your own legacy records, first register the target
+account, stop the API, back up the database, and run from the backend directory:
+
+```powershell
+..\..\PulseStack\.venv\Scripts\python.exe -m app.claim_legacy --username YOUR_USERNAME --confirm
+```
+
+Only run this command if all original records belong to that account. It transfers
+records once in a transaction; conflicting budget targets cause a rollback.
+
+The overview compares actual recorded current-month and previous-month totals.
+The ledger supports literal note/category search, direction and category filters.
+The dashboard's CSV export uses the authenticated API. No financial forecasts
+or advice are generated.
+
+Before public deployment, add HTTPS, production-grade rate limits, account
+onboarding and recovery, database migrations/backups, privacy review and security
+testing. Use synthetic data only while developing.
