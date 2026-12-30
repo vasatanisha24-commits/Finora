@@ -107,3 +107,59 @@ date. All goals, contributions, trends and templates enforce account ownership.
 
 All values remain integer paise. The app remains local-development-only:
 no bank connection, automatic transfers, investments or personalized advice.
+
+## Account settings and data portability
+
+The Account & privacy panel updates your display name, changes your password and
+revokes sessions on other devices. A password change revokes every existing session,
+including this one; sign in again with the new password. The source/login attempt
+limits protect password work but are not a substitute for infrastructure-level rate
+limiting or abuse monitoring. Finora sends `Cache-Control: no-store` on API responses.
+
+Download account JSON to export your transactions, budgets, savings goals, goal
+entries, templates and template application references. The versioned export is
+account-scoped and excludes credentials and session tokens. Amounts remain integer
+minor units. It is a readable portability export, not an import feature or a full
+database backup. Keep the downloaded JSON private.
+
+### Local SQLite backup
+
+Stop writing to the source database if you are performing a restore. To create a
+consistent snapshot while the application is running, from the backend directory:
+
+```powershell
+..\..\PulseStack\.venv\Scripts\python.exe -m app.backup finora.sqlite3 "$HOME\finora-backup.sqlite3"
+```
+
+If using a Finora-specific virtual environment instead, use
+`..\.venv\Scripts\python.exe`. Substitute your actual configured
+`FINORA_DB_PATH`. Choose a new destination outside the repository; the tool never
+overwrites an existing file and checks the snapshot's integrity. A database backup
+contains sensitive personal records and authentication data; protect it with access
+controls and encrypted storage. Test recovery using a **copy** in an isolated
+environment with no real sessions, and never publish backups as project artifacts.
+
+### Container rehearsal
+
+With Docker Desktop running, from the project root:
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8082/health
+```
+
+Visit http://127.0.0.1:8082. The container uses an independent database in a named
+volume; `docker compose down` preserves it. Avoid `docker compose down -v` unless
+deletion is intended. For separate browser and backend development origins set
+`FINORA_FRONTEND_ORIGINS` to a comma-separated list of explicit HTTP(S) origins.
+The supplied same-origin container needs no additional CORS origins. Do not expose
+the backend outside the isolated compose network; the supplied reverse proxy is
+responsible for overwriting forwarded client headers.
+
+Review GitHub Actions for verified backend and frontend checks. Production still
+requires HTTPS, a persistent storage/backup policy, a secure ingress proxy,
+edge rate limiting, abuse monitoring and a recovery rehearsal. Use sample accounts
+only for public demonstrations; don't enter genuine financial information into
+an unreviewed public deployment.
