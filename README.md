@@ -85,3 +85,25 @@ or advice are generated.
 Before public deployment, add HTTPS, production-grade rate limits, account
 onboarding and recovery, database migrations/backups, privacy review and security
 testing. Use synthetic data only while developing.
+
+## Goals, historical trends and transaction templates
+
+Savings goals store user-defined target amounts and optional dates. Manual
+contributions and withdrawals maintain a separate tracking history. They
+do not transfer money or alter financial-ledger totals. Withdrawals cannot
+exceed the tracked amount, and deleting a goal also removes its tracking
+history. The goal does not prove funds exist in a bank account.
+
+Historical trends group recorded income and expenses across 3, 6 or 12
+calendar months. Months with no records are clearly labeled and are not
+treated as forecasts.
+
+Transaction templates store frequently used ledger values without posting
+transactions automatically. Choose a date and explicitly apply a template.
+An application is atomic and idempotent for the same template and date.
+Deleting a template preserves previously recorded transactions. Deleting
+an applied ledger transaction permits a deliberate new application for that
+date. All goals, contributions, trends and templates enforce account ownership.
+
+All values remain integer paise. The app remains local-development-only:
+no bank connection, automatic transfers, investments or personalized advice.
