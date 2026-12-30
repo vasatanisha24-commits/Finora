@@ -1,3 +1,4 @@
+import PrintReport from './PrintReport.jsx';
 import DemoPanel from './DemoPanel.jsx';
 import ImportPanel from './ImportPanel.jsx';
 import AccountSettings from './AccountSettings.jsx';
@@ -52,9 +53,10 @@ export default function App({user,onLogout,onProfileChanged,onSessionEnded}){
   return <main className="finora-frame">
     <aside className="sidebar"><a className="brand" href="#overview"><span className="brand-mark">F</span>Finora</a><nav><a href="#overview">Overview</a><a href="#ledger">Transactions</a><a href="#budgets">Budgets</a><a href="#goals">Goals</a><a href="#templates">Templates</a><a href="#import">Import</a><a href="#settings">Account</a></nav><p className="local-label">Local workspace</p></aside>
     <section className="workspace" id="overview"><header className="workspace-head"><div><p className="breadcrumb">Workspace / Overview</p><h1>Financial overview</h1><p>Understand your income, expenses and monthly cash flow.</p></div>
-      <div className="actions"><span className="account-display">{user.display_name}</span><button className="secondary" onClick={()=>void onLogout()}>Sign out</button><label className="month-label">Reporting month<input type="month" value={month} onChange={event=>{if(event.target.value){setError('');setMonth(event.target.value);}}}/></label><button className="secondary" onClick={refresh}>Refresh</button><button className="secondary" onClick={()=>void exportReport()}>Export CSV</button></div></header>
+      <div className="actions"><span className="account-display">{user.display_name}</span><button className="secondary" onClick={()=>void onLogout()}>Sign out</button><label className="month-label">Reporting month<input type="month" value={month} onChange={event=>{if(event.target.value){setError('');setMonth(event.target.value);}}}/></label><button className="secondary" onClick={refresh}>Refresh</button><button className="secondary" onClick={()=>void exportReport()}>Export CSV</button><button className="secondary" disabled={!report} onClick={()=>window.print()}>Print report</button></div></header>
       {error&&<p className="error" role="alert">{error}</p>}
       {!report&&!error&&<p className="empty" role="status">Loading monthly report...</p>}
+      {report&&<PrintReport report={report}/>}
       {report&&<Summary report={report}/>}
       {report&&<Comparison key={month} month={month} revision={revision}/>}
       {report&&<Trends key={month} month={month} revision={revision}/>}
