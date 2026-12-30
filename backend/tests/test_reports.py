@@ -1,3 +1,4 @@
+from auth_test_helpers import authorize
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest import TestCase
@@ -8,6 +9,7 @@ from app.main import create_app
 class ReportTests(TestCase):
     def test_monthly_totals_and_calendar(self):
         with TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp) / 'test.sqlite3')) as client:
+            authorize(client)
             for direction, amount, category, day in [('income',10000,'Salary','2024-02-01'),
                 ('expense',1500,'Food','2024-02-29'), ('expense',999,'Transport','2024-03-01')]:
                 self.assertEqual(client.post('/api/transactions/', json=dict(direction=direction,amount_minor=amount,category=category,occurred_on=day)).status_code,201)

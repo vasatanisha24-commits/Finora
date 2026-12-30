@@ -1,3 +1,4 @@
+from auth_test_helpers import authorize
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest import TestCase
@@ -8,6 +9,7 @@ from app.main import create_app
 class TransactionTests(TestCase):
     def test_crud_and_validation(self):
         with TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp) / 'test.sqlite3')) as client:
+            authorize(client)
             payload = dict(direction='expense', amount_minor=1250, category='Food', occurred_on='2026-01-01', note='Tea')
             response = client.post('/api/transactions/', json=payload)
             self.assertEqual(response.status_code, 201, response.text)

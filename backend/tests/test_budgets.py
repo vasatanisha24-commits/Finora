@@ -1,3 +1,4 @@
+from auth_test_helpers import authorize
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from unittest import TestCase
@@ -8,6 +9,7 @@ from app.main import create_app
 class BudgetTests(TestCase):
     def test_budget_persists_and_reports_actual_spending(self):
         with TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp) / 'test.sqlite3')) as client:
+            authorize(client)
             path = '/api/budgets/2026-01/Food'
             self.assertEqual(client.put(path,json={'amount_minor':5000}).status_code,200)
             client.post('/api/transactions/',json=dict(direction='expense',amount_minor=6000,category='Food',occurred_on='2026-01-01'))
