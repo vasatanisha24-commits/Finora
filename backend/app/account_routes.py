@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials
 from .database import get_db
 from .account_schemas import AccountPublic,Credentials,Registration,ProfileUpdate,PasswordChange
 from .passwords import DUMMY_HASH,hash_password,verify_password
-from .sessions import SESSION_SECONDS,get_current_user,issue_session,revoke_session,security,unauthorized
+from .sessions import SESSION_SECONDS,digest_token,get_current_user,issue_session,revoke_session,security,unauthorized
 
 router=APIRouter(prefix='/api/account',tags=['Account'])
 
@@ -72,3 +72,17 @@ def change_password(data:PasswordChange,user=Depends(get_current_user),db=Depend
                            (new_hash,user['id'],row['password_hash'])).rowcount
         if changed!=1:raise HTTPException(409,'Password changed concurrently; sign in again')
         db.execute('DELETE FROM sessions WHERE owner_id=?',(user['id'],))
+
+
+@router.get('/sessions')
+def sessions(user=Depends(get_current_user),db=Depends(get_db)):
+    active=db.execute('SELECT count(*) FROM sessions WHERE owner_id=? AND expires_at>?',(user['id'],int(time.time()))).fetchone()[0]
+    return {'active_sessions':active}
+
+
+@router.post('/sessions/revoke-others')
+def revoke_others(credentials:HTTPAuthorizationCredentials=Depends(security),user=Depends(get_current_user),db=Depends(get_db)):
+    with db:
+        removed=db.execute('DELETE FROM sessions WHERE owner_id=? AND token_hash<>? AND expires_at>?',
+                           (user['id'],digest_token(credentials.credentials),int(time.time()))).rowcount
+    return {'revoked':removed}
