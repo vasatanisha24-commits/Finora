@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from .database import initialize
+from .account_routes import router as account_router
 from .exports import router as exports_router
 from .budgets import router as budgets_router
 from .reports import router as reports_router
@@ -20,7 +21,7 @@ def create_app(database_path=None):
     app.state.database_path = database_path or os.getenv('FINORA_DB_PATH', 'finora.sqlite3')
     app.add_middleware(CORSMiddleware,
                        allow_origins=['http://localhost:5174', 'http://127.0.0.1:5174'],
-                       allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type'])
+                       allow_methods=['GET', 'POST', 'PUT', 'DELETE'], allow_headers=['Content-Type','Authorization'])
     @app.get('/health')
     def health():
         return {'service': 'finora', 'status': 'healthy'}
@@ -28,6 +29,7 @@ def create_app(database_path=None):
     app.include_router(reports_router)
     app.include_router(budgets_router)
     app.include_router(exports_router)
+    app.include_router(account_router)
     return app
 
 
