@@ -28,6 +28,38 @@ def initialize(path):
                 amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
                 PRIMARY KEY(month, category)
             );
+            CREATE TABLE IF NOT EXISTS accounts(
+                id INTEGER PRIMARY KEY,
+                username TEXT UNIQUE COLLATE NOCASE NOT NULL,
+                display_name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0,1)),
+                created_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS sessions(
+                token_hash TEXT PRIMARY KEY,
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                expires_at INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
+            CREATE INDEX IF NOT EXISTS idx_sessions_owner ON sessions(owner_id);
+            CREATE TABLE IF NOT EXISTS account_transactions(
+                id INTEGER PRIMARY KEY,
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                direction TEXT NOT NULL CHECK(direction IN ('income','expense')),
+                amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
+                category TEXT NOT NULL,
+                occurred_on TEXT NOT NULL,
+                note TEXT NOT NULL DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_account_transactions_date ON account_transactions(owner_id,occurred_on,id);
+            CREATE TABLE IF NOT EXISTS account_budgets(
+                owner_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+                month TEXT NOT NULL,
+                category TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL CHECK(amount_minor > 0),
+                PRIMARY KEY(owner_id,month,category)
+            );
         """)
         db.commit()
 
